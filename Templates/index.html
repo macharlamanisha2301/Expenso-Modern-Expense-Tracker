@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+  <h1>Welcome to Expense Tracker</h1>
+  <p class="lead">Track your daily expenses quickly and easily.</p>
+  <a class="btn btn-primary" href="{{ url_for('register') }}">Get Started</a>
+</div>
+{% endblock %}

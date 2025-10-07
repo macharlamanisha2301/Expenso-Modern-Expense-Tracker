@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Edit Expense</h2>
+<form method="POST">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.title.label }} {{ form.title(class="form-control") }}</div>
+  <div class="mb-3">{{ form.amount.label }} {{ form.amount(class="form-control") }}</div>
+  <div class="mb-3">{{ form.category.label }} {{ form.category(class="form-select", id="category") }}</div>
+  <div class="mb-3" id="custom-category-div" style="display: none;">
+    {{ form.custom_category.label }} {{ form.custom_category(class="form-control", placeholder="Enter your custom category name") }}
+  </div>
+  <div class="mb-3">
+    <label for="date">Date</label>
+    {{ form.date(class="form-control", type="date") }}
+  </div>
+  <div class="mb-3">{{ form.note.label }} {{ form.note(class="form-control", rows="3") }}</div>
+  <button class="btn btn-success">{{ form.submit.label.text }}</button>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var categorySelect = document.getElementById('category');
+    var customCategoryDiv = document.getElementById('custom-category-div');
+    var customCategoryInput = document.getElementById('custom_category');
+    
+    function toggleCustomCategory() {
+        if (categorySelect.value === 'Other') {
+            customCategoryDiv.style.display = 'block';
+            // If editing and current category is not in predefined list, show it in custom field
+            {% if expense.category not in ['Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Other'] %}
+            customCategoryInput.value = '{{ expense.category }}';
+            {% endif %}
+        } else {
+            customCategoryDiv.style.display = 'none';
+        }
+    }
+    
+    // Check on page load
+    toggleCustomCategory();
+    
+    categorySelect.addEventListener('change', toggleCustomCategory);
+});
+</script>
+{% endblock %}

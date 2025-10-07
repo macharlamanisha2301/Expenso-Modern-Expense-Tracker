@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add Expense</h2>
+<form method="POST" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+
+  <!-- Basic Expense Info -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="mb-3">{{ form.title.label }} {{ form.title(class="form-control") }}</div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">{{ form.amount.label }} {{ form.amount(class="form-control") }}</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="mb-3">{{ form.category.label }} {{ form.category(class="form-select", id="category") }}</div>
+      <div class="mb-3" id="custom-category-div" style="display: none;">
+        {{ form.custom_category.label }} {{ form.custom_category(class="form-control", placeholder="Enter your custom category name") }}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label for="date">Date</label>
+        {{ form.date(class="form-control", type="date") }}
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-3">{{ form.event_id.label }} {{ form.event_id(class="form-select") }}</div>
+  <div class="mb-3">{{ form.note.label }} {{ form.note(class="form-control", rows="3") }}</div>
+
+  <!-- Payment Tracking Section -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h5>Payment Tracking</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        {{ form.is_shared(id="is_shared") }}
+        {{ form.is_shared.label }}
+      </div>
+
+      <div id="payment-details" style="display: none;">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">{{ form.payment_status.label }} {{ form.payment_status(class="form-select") }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">{{ form.reminder_date.label }} {{ form.reminder_date(class="form-control", type="date") }}</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">{{ form.total_owed.label }} {{ form.total_owed(class="form-control") }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">{{ form.amount_received.label }} {{ form.amount_received(class="form-control") }}</div>
+          </div>
+        </div>
+
+        <!-- Payment Splits -->
+        <div class="mb-3">
+          <label>Split Details</label>
+          <div id="splits-container">
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSplit()">+ Add Person</button>
+          </div>
+          {{ form.split_data(style="display: none;") }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Upload -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h5>Receipt Upload</h5>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">{{ form.receipt.label }} {{ form.receipt(class="form-control", accept="image/*,.pdf") }}</div>
+      <small class="text-muted">Upload receipt images (JPG, PNG) or PDF files</small>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button type="submit" class="btn btn-success">{{ form.submit.label.text }}</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+
+<script>
+document.getElementById('category').addEventListener('change', function() {
+    var customCategoryDiv = document.getElementById('custom-category-div');
+    if (this.value === 'Other') {
+        customCategoryDiv.style.display = 'block';
+        document.getElementById('custom_category').focus();
+    } else {
+        customCategoryDiv.style.display = 'none';
+    }
+});
+
+document.getElementById('is_shared').addEventListener('change', function() {
+    var paymentDetails = document.getElementById('payment-details');
+    if (this.checked) {
+        paymentDetails.style.display = 'block';
+    } else {
+        paymentDetails.style.display = 'none';
+    }
+});
+
+let splitCount = 0;
+
+function addSplit() {
+    splitCount++;
+    const container = document.getElementById('splits-container');
+    const splitDiv = document.createElement('div');
+    splitDiv.className = 'row mb-2 split-row';
+    splitDiv.innerHTML = `
+        <div class="col-md-5">
+            <input type="text" class="form-control" placeholder="Person name" data-field="person_name">
+        </div>
+        <div class="col-md-5">
+            <input type="number" step="0.01" class="form-control" placeholder="Amount owed" data-field="amount_owed">
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeSplit(this)">Remove</button>
+        </div>
+    `;
+    container.insertBefore(splitDiv, container.lastElementChild);
+    updateSplitData();
+}
+
+function removeSplit(button) {
+    button.closest('.split-row').remove();
+    updateSplitData();
+}
+
+function updateSplitData() {
+    const splits = [];
+    document.querySelectorAll('.split-row').forEach(row => {
+        const personName = row.querySelector('[data-field="person_name"]').value;
+        const amountOwed = row.querySelector('[data-field="amount_owed"]').value;
+        if (personName && amountOwed) {
+            splits.push({
+                person_name: personName,
+                amount_owed: parseFloat(amountOwed) || 0
+            });
+        }
+    });
+    document.getElementById('split_data').value = JSON.stringify(splits);
+
+    // Auto-calculate total owed
+    const total = splits.reduce((sum, split) => sum + split.amount_owed, 0);
+    const totalOwedField = document.getElementById('total_owed');
+    if (totalOwedField && total > 0) {
+        totalOwedField.value = total.toFixed(2);
+    }
+}
+
+// Add event listeners to update split data when inputs change
+document.addEventListener('input', function(e) {
+    if (e.target.matches('[data-field]')) {
+        updateSplitData();
+    }
+});
+</script>
+{% endblock %}

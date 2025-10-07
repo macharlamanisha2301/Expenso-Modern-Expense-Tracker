@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🎯 Events & Trips</h2>
+    <a href="{{ url_for('create_event') }}" class="btn btn-success">+ Create Event</a>
+</div>
+
+{% if events %}
+    <div class="row">
+        {% for event in events %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ event.name }}</h5>
+                    {% if event.description %}
+                        <p class="card-text">{{ event.description[:100] }}{% if event.description|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    
+                    <div class="mb-2">
+                        {% if event.total_budget %}
+                            <span class="badge bg-info">Budget: ₹{{ "%.2f"|format(event.total_budget) }}</span>
+                        {% endif %}
+                        
+                        {% if event.start_date %}
+                            <span class="badge bg-secondary">{{ event.start_date.strftime('%Y-%m-%d') }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="text-muted small mb-3">
+                        Created: {{ event.created_at.strftime('%d %b %Y') }}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('view_event', event_id=event.id) }}" class="btn btn-primary btn-sm">View Details</a>
+                    <a href="{{ url_for('add_expense') }}?event_id={{ event.id }}" class="btn btn-outline-success btn-sm">Add Expense</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-calendar-plus fa-4x text-muted"></i>
+        </div>
+        <h4 class="text-muted">No Events Created Yet</h4>
+        <p class="text-muted">Create your first event or trip to track expenses specifically for that occasion.</p>
+        <a href="{{ url_for('create_event') }}" class="btn btn-success btn-lg">+ Create Your First Event</a>
+    </div>
+{% endif %}
+{% endblock %}

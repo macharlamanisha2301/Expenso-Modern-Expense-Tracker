@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📊 My Budget Plans</h2>
+    <a href="{{ url_for('budget_chat') }}" class="btn btn-success">+ Create New Plan</a>
+</div>
+
+{% if plans %}
+    <div class="row">
+        {% for plan, alloc in plans %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Budget Plan</h5>
+                    <small>Created: {{ plan.created_at.strftime('%d %b %Y') }}</small>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <span class="h4 text-success">₹{{ "%.2f"|format(alloc.salary) }}</span>
+                        <br><small class="text-muted">Monthly Salary</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span>💳 Bills</span>
+                            <span class="fw-bold">₹{{ "%.2f"|format(alloc.bills) }}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-danger" 
+                                 style="width: {{ (alloc.bills / alloc.salary * 100) if alloc.salary > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span>🎯 Discretionary</span>
+                            <span class="fw-bold">₹{{ "%.2f"|format(alloc.discretionary) }}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-warning" 
+                                 style="width: {{ (alloc.discretionary / alloc.salary * 100) if alloc.salary > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span>💰 Savings</span>
+                            <span class="fw-bold">₹{{ "%.2f"|format(alloc.savings_goal) }}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-success" 
+                                 style="width: {{ (alloc.savings_goal / alloc.salary * 100) if alloc.salary > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Remaining:</span>
+                        <span class="fw-bold {{ 'text-danger' if alloc.remaining < 0 else 'text-success' }}">
+                            ₹{{ "%.2f"|format(alloc.remaining) }}
+                        </span>
+                    </div>
+                    
+                    {% if plan.note %}
+                        <div class="mt-2">
+                            <small class="text-muted">{{ plan.note }}</small>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer text-center">
+                    {% if alloc.remaining < 0 %}
+                        <small class="text-danger">⚠️ Over budget by ₹{{ "%.2f"|format(-alloc.remaining) }}</small>
+                    {% else %}
+                        <small class="text-success">✅ Balanced budget</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-chart-pie fa-4x text-muted"></i>
+        </div>
+        <h4 class="text-muted">No Budget Plans Yet</h4>
+        <p class="text-muted">Create your first budget plan using our smart chatbot assistant</p>
+        <a href="{{ url_for('budget_chat') }}" class="btn btn-success btn-lg">💬 Start Budget Chat</a>
+    </div>
+{% endif %}
+
+<div class="mt-5">
+    <div class="card bg-light">
+        <div class="card-body">
+            <h5>💡 Budget Planning Tips</h5>
+            <ul class="mb-0">
+                <li><strong>50/30/20 Rule:</strong> 50% needs, 30% wants, 20% savings</li>
+                <li><strong>Track regularly:</strong> Review your budget monthly</li>
+                <li><strong>Emergency fund:</strong> Aim for 3-6 months of expenses</li>
+                <li><strong>Adjust as needed:</strong> Your budget should evolve with your life</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
